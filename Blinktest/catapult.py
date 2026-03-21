@@ -16,7 +16,10 @@ class Servo:
         self.max_us = max_us
 
     def angle(self, degrees):
-        """Move servo to angle 0-180."""
+        """Move servo to angle 0-180.
+        us = microseconds/ pulsewidth
+        duty cycle = % time on
+        65536 since 16-bit resolution and 20000 us period"""
         degrees = max(0, min(180, degrees))  # clamp
         us = self.min_us + (self.max_us - self.min_us) * degrees / 180
         # Convert microseconds to 16-bit duty cycle
