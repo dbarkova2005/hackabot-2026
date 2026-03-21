@@ -1,6 +1,10 @@
-from machine import Pin, PWM
+from machine import Pin, PWM, I2C
 from utime import sleep
 import utime
+# import ssd1306
+import vl53lx0
+
+
 
 class Servo:
     """Simple servo driver for standard 50 Hz hobby servos.
@@ -34,19 +38,7 @@ class Servo:
 
 
 
-if __name__ == "__main__":
 
-    arm = Servo(pin=0)    # MG996R on GP16
-    # trigger = Servo(pin=17)  # MG90S on GP17
-    arm.angle(0)           # arm to start position
-    utime.sleep(0.5)
-    arm.angle(90)          # swing to 90 degrees
-    utime.sleep(0.5)
-    arm.angle(180)         # full swing — LAUNCH!
-    utime.sleep(0.5)
-    arm.angle(900)
-    arm.off()              
+# Create I2C bus on GP1 (SDA - data) and GP0 (SCL - clock)
 
 
-
-    print("Finished.")
