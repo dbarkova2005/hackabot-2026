@@ -3,6 +3,7 @@ import utime
 
 STEP_PIN = Pin(15, Pin.OUT)
 DIR_PIN  = Pin(14, Pin.OUT)
+EN_PIN   = Pin(13, Pin.OUT)
 
 STEPS_PER_REV = 200   # full step mode
 
@@ -13,6 +14,7 @@ def step_motor(steps, rpm=60, clockwise=True):
     rpm      : rotational speed
     clockwise: True = CW, False = CCW
     """
+    EN_PIN.value(0)  # enable driver (active LOW)
     DIR_PIN.value(1 if clockwise else 0)
 
     # Calculate delay between steps
@@ -25,6 +27,7 @@ def step_motor(steps, rpm=60, clockwise=True):
         STEP_PIN.value(0)
         utime.sleep_us(delay_us)
 
+    EN_PIN.value(1)
 
 # --- Usage ---
 # Wind catapult arm back one full revolution at 30 RPM
