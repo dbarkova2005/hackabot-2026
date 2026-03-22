@@ -1,11 +1,11 @@
-from machine import Pin, Timer
+from machine import Pin
 import utime
 
 STEP_PIN = Pin(15, Pin.OUT)
 DIR_PIN  = Pin(14, Pin.OUT)
-EN_PIN   = Pin(13, Pin.OUT)
+EN_PIN   = Pin(13, Pin.OUT)  # add if your driver has one
 
-STEPS_PER_REV = 200   # full step mode
+STEPS_PER_REV = 200  # adjust for microstepping (e.g. 3200 for 1/16)
 
 def step_motor(steps, rpm=60, clockwise=True):
     """
@@ -17,7 +17,6 @@ def step_motor(steps, rpm=60, clockwise=True):
     EN_PIN.value(0)  # enable driver (active LOW)
     DIR_PIN.value(1 if clockwise else 0)
 
-    # Calculate delay between steps
     steps_per_sec = (rpm * STEPS_PER_REV) / 60
     delay_us = int(1_000_000 / steps_per_sec / 2)  # half period
 
@@ -27,9 +26,8 @@ def step_motor(steps, rpm=60, clockwise=True):
         STEP_PIN.value(0)
         utime.sleep_us(delay_us)
 
-    EN_PIN.value(1)
+    EN_PIN.value(1)  # disable driver to reduce heat when idle
 
-# --- Usage ---
 # Wind catapult arm back one full revolution at 30 RPM
 step_motor(200, rpm=30, clockwise=True)
 
