@@ -2,6 +2,7 @@ from machine import Pin, PWM
 from utime import sleep
 import utime
 
+
 class Servo:
     """Simple servo driver for standard 50 Hz hobby servos.
     Red: power
@@ -38,7 +39,7 @@ EN_PIN.value(1)
 
 
 if __name__ == "__main__":
-    # ''' This is the test servo code'''
+    # # ''' This is the test servo code'''
     # arm = Servo(pin=0)    # MG996R on GP16
     # # trigger = Servo(pin=17)  # MG90S on GP17
     # arm.angle(0)           # arm to start position
@@ -51,17 +52,17 @@ if __name__ == "__main__":
     # arm.off()
 
     # ' LED code '
-    pin = Pin("LED", Pin.OUT)
+    # pin = Pin("LED", Pin.OUT)
 
-    print("LED starts flashing...")
-    while True:
-        try:
-            pin.toggle()
-            sleep(1) # sleep 1sec
-        except KeyboardInterrupt:
-            break
-    pin.off()
-    print("Finished.")              
+    # print("LED starts flashing...")
+    # while True:
+    #     try:
+    #         pin.toggle()
+    #         sleep(1) # sleep 1sec
+    #     except KeyboardInterrupt:
+    #         break
+    # pin.off()
+    # print("Finished.")              
 
 
 

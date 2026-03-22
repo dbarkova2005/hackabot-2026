@@ -1,6 +1,8 @@
 from machine import Pin, PWM, I2C
 from utime import sleep
 import utime
+import ssd1306
+
 
 _ADDRESS = 0x29
 
@@ -259,6 +261,8 @@ class Servo:
 
 class Stepper:
 
+    # The pins are hardcoded above
+
     STEPS_PER_REV = 200  # adjust for microstepping (e.g. 3200 for 1/16)
     def step_motor(self, steps, rpm=60, clockwise=True):
         """
@@ -280,6 +284,34 @@ class Stepper:
             utime.sleep_us(delay_us)
 
         EN_PIN.value(1)  # disable driver to reduce heat when idle
+
+class OLED_Screen:
+
+    def __init__(self, sda, scl):
+        self.i2c = I2C(0, scl=Pin(scl), sda=Pin(sda), freq=400000)
+
+        display_x = 128
+        display_y = 32
+
+        display = ssd1306.SSD1306_I2C(display_x, display_y, self.i2c)
+
+        # clear screen
+        display.fill(0)
+
+        # hello world
+        display.text("-"*127, 0, 0, 1)
+        display.text("Catapult", 0, 8, 1)
+        display.text("Ready!", 0, 16, 1)
+        display.text("-"*127, 0, 24, 1)
+
+        display.show()
+    
+    def show_distance(self, distance_mm):
+        oled = ssd1306.SSD1306_I2C(128, 64, self.i2c)
+        oled.fill(0)
+        oled.text(f'Dist: {distance_mm}mm', 0, 0)
+        oled.show()
+
 
 # –––––––––––––––––––––– CODE LOGIC –––––––––––––––––––––––
 
@@ -319,11 +351,29 @@ def catapult():
 
 if __name__ == "__main__":
     # ''' This is the test servo code'''
-    servo = Servo(pin=0)
+    # logic: spin until something in range, stop, then calculate how to shoot catapult, then fire
+    servo_arm = Servo(pin=0)
     servo_latch = Servo(pin=1)
     servo_door = Servo(pin=2)
 
-    spin_servo(servo)
+    oled = OLED_Screen(sda=20, scl=21)
+    stepper = Stepper()
+
+    i2c = I2C(0, sda=Pin(20), scl=Pin(21), freq=400000)
+    tof = VL53L0X(i2c)
+
+
+    # Can imagine will cause issiues when not reset
+    servo_arm.angle(0)
+    servo_latch.angle(0)
+    servo_door.angle(0)
+    utime.sleep_ms(500)
+    servo_arm.off()
+    servo_latch.off()
+    servo_door.off()
+
+
+    spin_servo(servo_arm)
     spin_servo(servo_latch)
     spin_servo(servo_door)
 
