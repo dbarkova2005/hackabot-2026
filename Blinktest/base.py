@@ -35,30 +35,30 @@ class Servo:
 
 
 if __name__ == "__main__":
-    ''' This is the test servo code'''
-    # arm = Servo(pin=0)    # MG996R on GP16
-    # # trigger = Servo(pin=17)  # MG90S on GP17
-    # arm.angle(0)           # arm to start position
-    # utime.sleep(0.5)
-    # arm.angle(90)          # swing to 90 degrees
-    # utime.sleep(0.5)
-    # arm.angle(180)         # full swing — LAUNCH!
-    # utime.sleep(0.5)
-    # arm.angle(900)
-    # arm.off()
+    # ''' This is the test servo code'''
+    arm = Servo(pin=2)    # MG996R on GP16
+    # trigger = Servo(pin=17)  # MG90S on GP17
+    arm.angle(0)           # arm to start position
+    utime.sleep(0.5)
+    arm.angle(90)          # swing to 90 degrees
+    utime.sleep(0.5)
+    arm.angle(180)         # full swing — LAUNCH!
+    utime.sleep(5)
+    arm.angle(900)
+    arm.off()
 
-    ' LED code '
-    pin = Pin("LED", Pin.OUT)
+    # ' LED code '
+    # pin = Pin("LED", Pin.OUT)
 
-    print("LED starts flashing...")
-    while True:
-        try:
-            pin.toggle()
-            sleep(1) # sleep 1sec
-        except KeyboardInterrupt:
-            break
-    pin.off()
-    print("Finished.")              
+    # print("LED starts flashing...")
+    # while True:
+    #     try:
+    #         pin.toggle()
+    #         sleep(1) # sleep 1sec
+    #     except KeyboardInterrupt:
+    #         break
+    # pin.off()
+    # print("Finished.")              
 
 
 
