@@ -1,7 +1,7 @@
 from machine import Pin, PWM, I2C
 from utime import sleep
 import utime
-import ssd1306
+
 
 _ADDRESS = 0x29
 
@@ -259,39 +259,39 @@ class Stepper:
 
 # ── OLED ──────────────────────────────────────────────────────────────────────
 
-class OLED_Screen:
-    def __init__(self, sda, scl):
-        self.i2c = I2C(0, scl=Pin(scl), sda=Pin(sda), freq=400000)
-        self.initdraw()
+# class OLED_Screen:
+#     def __init__(self, sda, scl):
+#         self.i2c = I2C(0, scl=Pin(scl), sda=Pin(sda), freq=400000)
+#         self.initdraw()
 
-    def _oled(self):
-        return ssd1306.SSD1306_I2C(128, 32, self.i2c)
+#     def _oled(self):
+#         return ssd1306.SSD1306_I2C(128, 32, self.i2c)
 
-    def initdraw(self):
-        oled = self._oled()
-        oled.fill(0)
-        oled.text("-" * 16, 0, 0, 1)
-        oled.text("Catapult", 0, 8, 1)
-        oled.text("Ready!", 0, 16, 1)
-        oled.text("-" * 16, 0, 24, 1)
-        oled.show()
+#     def initdraw(self):
+#         oled = self._oled()
+#         oled.fill(0)
+#         oled.text("-" * 16, 0, 0, 1)
+#         oled.text("Catapult", 0, 8, 1)
+#         oled.text("Ready!", 0, 16, 1)
+#         oled.text("-" * 16, 0, 24, 1)
+#         oled.show()
 
-    def show_distance(self, distance_mm):
-        oled = self._oled()
-        oled.fill(0)
-        oled.text("Scanning...", 0, 0, 1)
-        oled.text(f"Dist: {distance_mm}mm", 0, 12, 1)
-        oled.show()
+#     def show_distance(self, distance_mm):
+#         oled = self._oled()
+#         oled.fill(0)
+#         oled.text("Scanning...", 0, 0, 1)
+#         oled.text(f"Dist: {distance_mm}mm", 0, 12, 1)
+#         oled.show()
 
-    def show_state(self, line1, line2="", line3=""):
-        oled = self._oled()
-        oled.fill(0)
-        oled.text(line1[:16], 0, 0, 1)
-        if line2:
-            oled.text(line2[:16], 0, 12, 1)
-        if line3:
-            oled.text(line3[:16], 0, 24, 1)
-        oled.show()
+#     def show_state(self, line1, line2="", line3=""):
+#         oled = self._oled()
+#         oled.fill(0)
+#         oled.text(line1[:16], 0, 0, 1)
+#         if line2:
+#             oled.text(line2[:16], 0, 12, 1)
+#         if line3:
+#             oled.text(line3[:16], 0, 24, 1)
+#         oled.show()
 
 
 def calc_pullback(distance_mm):
@@ -301,7 +301,7 @@ def calc_pullback(distance_mm):
     return int(max(MIN_PULLBACK_DEG, min(MAX_PULLBACK_DEG, degrees)))
 
 
-def fire_sequence(servo_arm, servo_latch, servo_door, distance_mm, oled):
+def fire_sequence(servo_arm, servo_latch, servo_door, distance_mm):
     """
     Full fire sequence:
       opendoor,windarm,latch,release
@@ -309,32 +309,34 @@ def fire_sequence(servo_arm, servo_latch, servo_door, distance_mm, oled):
     pullback_deg = calc_pullback(distance_mm)
     print(f"[FIRE] distance={distance_mm}mm  pullback={pullback_deg}°")
 
-    oled.show_state("LOADING", f"dist={distance_mm}mm", f"pull={pullback_deg}deg")
+    # oled.show_state("LOADING", f"dist={distance_mm}mm", f"pull={pullback_deg}deg")
+    print("LOADING", f"dist={distance_mm}mm", f"pull={pullback_deg}deg")
     servo_door.angle(90)          # open door
-    utime.sleep_ms(600)           # let ball roll in
+    utime.sleep_ms(3000)           # let ball roll in
 
-    oled.show_state("COCKING", f"pull={pullback_deg}deg")
+    # oled.show_state("COCKING", f"pull={pullback_deg}deg")
+    print("COCKING", f"pull={pullback_deg}deg")
     servo_arm.angle(pullback_deg) # wind arm back
-    utime.sleep_ms(400)
+    utime.sleep_ms(3000)
 
-    oled.show_state("LATCHING")
+    # oled.show_state("LATCHING")
+    print("LATCHING")
     servo_latch.angle(90)         # latch clicks into place
-    utime.sleep_ms(300)
+    utime.sleep_ms(3000)
 
     servo_arm.off()
 
-
-    oled.show_state("FIRING!")
+    print("[FIRE] FIRE!")
     servo_latch.angle(0)          # release latch → arm springs forward
-    utime.sleep_ms(500)           # let arm complete swing
+    utime.sleep_ms(5000)           # let arm complete swing
 
-    oled.show_state("done :)")
+    print("done :)")
     servo_door.angle(0)           # close door
-    utime.sleep_ms(300)
+    utime.sleep_ms(3000)
     servo_latch.angle(0)          # latch fully open / neutral
-    utime.sleep_ms(200)
+    utime.sleep_ms(2000)
     servo_arm.angle(0)            # arm back to start
-    utime.sleep_ms(400)
+    utime.sleep_ms(4000)
 
     # Power off servos to not fry
     servo_arm.off()
@@ -345,13 +347,13 @@ def fire_sequence(servo_arm, servo_latch, servo_door, distance_mm, oled):
 
 
 
-def main():
+def main1():
     # init pins
     servo_arm   = Servo(pin=0)   # catapult arm
     servo_latch = Servo(pin=1)   # latch / trigger
     servo_door  = Servo(pin=2)   # ball-release door
 
-    oled    = OLED_Screen(sda=8, scl=9)
+    #oled    = OLED_Screen(sda=8, scl=9)
     stepper = Stepper()
 
   
@@ -368,7 +370,8 @@ def main():
     servo_door.off()
 
     print("[MAIN] System ready — scanning...")
-    oled.show_state("SCANNING", "Waiting for", "target...")
+    # oled.show_state("SCANNING", "Waiting for", "target...")
+    print("SCANNING", "Waiting for", "target...")
 
 
     COOLDOWN_MS = 3000   # ms to wait after a shot before scanning again
@@ -381,21 +384,63 @@ def main():
 
         distance = tof.read()
         print(f"[SCAN] {distance} mm")
-        oled.show_distance(distance)
+        #oled.show_distance(distance)
 
   
         if distance <= TRIGGER_DISTANCE_MM:
             print(f"[LOCK] Target at {distance} mm — stopping scan")
-            oled.show_state("TARGET LOCKED", f"{distance}mm")
+            #oled.show_state("TARGET LOCKED", f"{distance}mm")
             utime.sleep_ms(200)   # brief pause so the OLED message is visible
-            fire_sequence(servo_arm, servo_latch, servo_door, distance, oled)
+            fire_sequence(servo_arm, servo_latch, servo_door, distance)
             print(f"[COOL] Cooling down {COOLDOWN_MS} ms")
-            oled.show_state("COOLDOWN", "Reloading...")
+            #oled.show_state("COOLDOWN", "Reloading...")
             utime.sleep_ms(COOLDOWN_MS)
             # Back to scanning
             print("[MAIN] Resuming scan")
-            oled.show_state("SCANNING", "Waiting for", "target...")
+            #oled.show_state("SCANNING", "Waiting for", "target...")
 
 
-if __name__ == "__main__":
-    main()
+
+servo_arm   = Servo(pin=0)   # catapult arm
+servo_door = Servo(pin=1)   # latch / trigger
+servo_latch  = Servo(pin=2)   # ball-release door
+
+#oled    = OLED_Screen(sda=8, scl=9)
+# stepper = Stepper()
+
+
+# i2c = I2C(0, sda=Pin(20), scl=Pin(21), freq=400000)
+# tof = VL53L0X(i2c)
+
+# Bring all servos to their resting positions
+# utime.sleep(5000)
+def launch():
+    'arm'
+    utime.sleep_ms(500)
+    servo_arm.angle(68)
+    utime.sleep_ms(800)
+    'latch'
+    utime.sleep_ms(500)
+    servo_latch.angle(50)
+    utime.sleep_ms(1000)
+
+def reset():
+    'arm'
+    utime.sleep_ms(500)
+    servo_arm.angle(110)
+    utime.sleep_ms(100)
+    'latch'
+    utime.sleep_ms(500)
+    servo_latch.angle(140)
+    utime.sleep_ms(1000)
+
+utime.sleep_ms(500)
+servo_door.angle(68)
+utime.sleep_ms(100)
+# launch()
+# reset()
+# if __name__ == "__main__":
+#     main()
+
+
+# Sadly we did not get this in time to work!
